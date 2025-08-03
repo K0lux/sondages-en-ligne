@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">{% if sondage %}Modifier le sondage{% else %}Créer un sondage{% endif %}</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="titre" class="form-label fw-bold">Titre</label>
+                            <input type="text" class="form-control form-control-lg" name="titre" id="titre" 
+                                   value="{{ sondage.titre|default_if_none:'' }}" required>
+                            <div class="invalid-feedback">
+                                Veuillez entrer un titre.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-bold">Description</label>
+                            <textarea class="form-control" name="description" id="description" 
+                                     rows="3">{{ sondage.description|default_if_none:'' }}</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Options</label>
+                            <div id="options-container" class="mb-3">
+                                {% if options %}
+                                    {% for option in options %}
+                                        <div class="input-group mb-2">
+                                            <input type="text" class="form-control" name="options" 
+                                                   value="{{ option.texte }}" required>
+                                            <button type="button" class="btn btn-outline-danger remove-option">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="input-group mb-2">
+                                        <input type="text" class="form-control" name="options" 
+                                               placeholder="Option 1" required>
+                                        <button type="button" class="btn btn-outline-danger remove-option">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="input-group mb-2">
+                                        <input type="text" class="form-control" name="options" 
+                                               placeholder="Option 2" required>
+                                        <button type="button" class="btn btn-outline-danger remove-option">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <button type="button" id="add-option" class="btn btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i> Ajouter une option
+                            </button>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% if sondage %}{% url 'sondage_detail' sondage.pk %}{% else %}{% url 'sondage_list' %}{% endif %}" 
+                               class="btn btn-outline-secondary me-md-2">
+                                Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                {% if sondage %}<i class="fas fa-save me-1"></i> Enregistrer{% else %}<i class="fas fa-plus me-1"></i> Créer{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .card-header {
+        padding: 1.25rem 2rem;
+    }
+    
+    .card-body {
+        padding: 2rem;
+    }
+    
+    .form-control {
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #dee2e6;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .btn {
+        border-radius: 8px;
+        padding: 0.5rem 1.25rem;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0b5ed7;
+        border-color: #0a58ca;
+    }
+    
+    .btn-outline-danger {
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    .btn-outline-danger:hover {
+        color: #fff;
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    .invalid-feedback {
+        display: none;
+        width: 100%;
+        margin-top: 0.25rem;
+        font-size: 0.875em;
+        color: #dc3545;
+    }
+    
+    .was-validated .form-control:invalid ~ .invalid-feedback {
+        display: block;
+    }
+    
+    .remove-option {
+        min-width: 42px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ajouter une nouvelle option
+        document.getElementById('add-option').addEventListener('click', function() {
+            const container = document.getElementById('options-container');
+            const newOption = document.createElement('div');
+            newOption.className = 'input-group mb-2';
+            newOption.innerHTML = `
+                <input type="text" class="form-control" name="options" 
+                       placeholder="Nouvelle option" required>
+                <button type="button" class="btn btn-outline-danger remove-option">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.appendChild(newOption);
+            
+            // Ajouter l'événement de suppression à la nouvelle option
+            newOption.querySelector('.remove-option').addEventListener('click', function() {
+                if (document.querySelectorAll('#options-container .input-group').length > 2) {
+                    this.closest('.input-group').remove();
+                } else {
+                    alert('Un sondage doit avoir au moins 2 options.');
+                }
+            });
+        });
+        
+        // Gérer la suppression des options existantes
+        document.querySelectorAll('.remove-option').forEach(button => {
+            button.addEventListener('click', function() {
+                if (document.querySelectorAll('#options-container .input-group').length > 2) {
+                    this.closest('.input-group').remove();
+                } else {
+                    alert('Un sondage doit avoir au moins 2 options.');
+                }
+            });
+        });
+        
+        // Validation du formulaire
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    });
+</script>
+{% endblock %}

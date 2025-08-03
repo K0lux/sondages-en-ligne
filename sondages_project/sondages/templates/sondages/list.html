@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">Tous les sondages</h1>
+    
+    {% if sondages %}
+        <div class="list-group">
+            {% for sondage in sondages %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">{{ sondage.titre }}</h5>
+                            {% if sondage.description %}
+                                <p class="mb-1">{{ sondage.description|truncatewords:20 }}</p>
+                            {% endif %}
+                            <small>Créé par: {{ sondage.auteur.username|default:"Anonyme" }}</small>
+                        </div>
+                        <div>
+                            <a href="{% url 'sondage_vote' sondage.id %}" class="btn btn-primary btn-sm">Voter</a>
+                            <a href="{% url 'sondage_result' sondage.id %}" class="btn btn-info btn-sm">Résultats</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Aucun sondage n'est disponible pour le moment.
+        </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+        <div class="mt-4">
+            <a href="{% url 'sondage_create' %}" class="btn btn-success">Créer un nouveau sondage</a>
+            <a href="{% url 'mes_sondages' %}" class="btn btn-secondary">Voir mes sondages</a>
+        </div>
+    {% else %}
+        <div class="mt-4">
+            <p>Pour créer un sondage, veuillez vous <a href="{% url 'login' %}">connecter</a>.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

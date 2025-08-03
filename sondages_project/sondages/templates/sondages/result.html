@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Résultats : {{ sondage.titre }}</h1>
+
+{% if sondage.description %}
+  <p>{{ sondage.description }}</p>
+{% endif %}
+
+<div class="results mt-4">
+    <h3>Total des votes : {{ total_votes }}</h3>
+
+    {% for option in options_data %}
+        <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+                <span>{{ option.texte }}</span>
+                <span>{{ option.votes }} vote{{ option.votes|pluralize }} ({{ option.percent }}%)</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" role="progressbar"
+                     style="width: {{ option.percent }}%;"
+                     aria-valuenow="{{ option.percent }}" aria-valuemin="0" aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'sondage_list' %}" class="btn btn-primary">Retour à la liste</a>
+    <a href="{% url 'sondage_vote' sondage.pk %}" class="btn btn-secondary">Voter</a>
+</div>
+{% endblock %}

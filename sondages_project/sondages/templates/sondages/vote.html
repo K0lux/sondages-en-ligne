@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Voter pour : {{ sondage.titre }}</h2>
+                </div>
+                <div class="card-body">
+                    {% if sondage.description %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">{{ sondage.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if sondage.options.all %}
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if error_message %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>{{ error_message }}
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-4">
+                            <h5 class="mb-3">Choisissez une option :</h5>
+                            <div class="list-group">
+                                {% for option in sondage.options.all %}
+                                <div class="list-group-item">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" 
+                                               name="option" 
+                                               id="option{{ forloop.counter }}" 
+                                               value="{{ option.id }}" required>
+                                        <label class="form-check-label w-100" for="option{{ forloop.counter }}">
+                                            {{ option.texte }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="invalid-feedback">
+                                Veuillez sélectionner une option.
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'sondage_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Retour
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-vote-yea me-1"></i> Voter
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Aucune option disponible pour ce sondage.
+                    </div>
+                    <a href="{% url 'sondage_list' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-1"></i> Retour à la liste
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-input {
+        margin-top: 0.25rem;
+        margin-left: -1.25rem;
+    }
+    
+    .form-check-label {
+        padding-left: 1.5rem;
+        cursor: pointer;
+        width: 100%;
+    }
+    
+    .list-group-item {
+        transition: all 0.2s;
+    }
+    
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .form-check-input:checked + .form-check-label {
+        font-weight: 500;
+        color: #0d6efd;
+    }
+    
+    .btn {
+        border-radius: 6px;
+        padding: 0.5rem 1.25rem;
+    }
+</style>
+
+<script>
+    // Validation du formulaire côté client
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+{% endblock %}
